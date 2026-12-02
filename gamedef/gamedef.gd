@@ -44,6 +44,17 @@ var critteranim:CritterAnim = null
 var cutscene_files:PackedStringArray
 var cutscenes:Array[Cutscene] = []
 
+# weapon animations (frames come from the graphics file, so it must be in graphic_files or it is loaded again)
+var weaponanim_aux_palette_file := String()
+var weaponanim_position_file := String()
+var weaponanim_frames_file := String()
+var weaponanim:WeaponAnim = null
+
+# levels (LEV.ARK, one load step per level)
+var level_file := String()
+var level_count:int = 0
+var levels:Array[Level] = []
+
 # data loader
 var _load_thread:Thread = null
 var _load_failed:bool = false
@@ -268,6 +279,13 @@ static func get_uw1() -> GameDef:
 		"CUTS/CS410.N00",
 		"CUTS/CS410.N01"
 	]
+	# weapon animations
+	gd.weaponanim_aux_palette_file = "DATA/WEAPONS.CM"
+	gd.weaponanim_position_file = "DATA/WEAPONS.DAT"
+	gd.weaponanim_frames_file = "DATA/WEAPONS.GR"
+	# levels
+	gd.level_file = "DATA/LEV.ARK"
+	gd.level_count = Level.UW1_LEVEL_COUNT
 	
 	return gd
 
@@ -290,6 +308,14 @@ func _load_component_start(component:String, progress:float):
 func _load_component_fail(component:String):
 	_load_failed = true
 	printerr(component, " failed to load.")
+
+# load step name for the weapon animation frames, kept distinct from the graphics file step of the same file
+func _weaponanim_frames_step() -> String:
+	return str(weaponanim_frames_file, " (weapon animation frames)")
+
+# load step name for a level (0 based), one step per level in the level file
+func _level_step(level_index:int) -> String:
+	return str(level_file, " (level ", level_index + 1, ")")
 
 # find a cutscene by name (CSxxx), adding it if it doesn't exist yet
 func _get_cutscene(cutscene_name:String) -> Cutscene:
@@ -320,6 +346,16 @@ func _load_binaries_thread():
 		steps.append(str(crit))
 	for cut in cutscene_files:
 		steps.append(str(cut))
+	if !weaponanim_aux_palette_file.is_empty():
+		steps.append(weaponanim_aux_palette_file)
+		steps.append(weaponanim_position_file)
+		steps.append(_weaponanim_frames_step())
+	var level_steps:Dictionary = {} # step name -> level index
+	if !level_file.is_empty():
+		for i in range(level_count):
+			level_steps[_level_step(i)] = i
+			steps.append(_level_step(i))
+	var level_data:PackedByteArray = PackedByteArray() # LEV.ARK, read once for all level steps
 	
 	_load_failed = false
 	
@@ -334,6 +370,8 @@ func _load_binaries_thread():
 	fonts = []
 	critteranim = null
 	cutscenes = []
+	weaponanim = null
+	levels = []
 	
 	while !_load_failed:
 		var handled_step:bool = true
@@ -447,10 +485,46 @@ func _load_binaries_thread():
 					cutscene.control_data = Cutscene.load_control_from_binary(filepath)
 					if cutscene.control_data.is_empty(): _load_component_fail(steps[current_step])
 				else:
-					var anim:Cutscene.Anim = Cutscene.load_anim_from_binary(filepath)
+					# cutscene animations are the slowest files to decode, so report progress per frame
+					var step_name:String = steps[current_step]
+					var step_start:float = float(current_step) / float(steps.size())
+					var step_size:float = 1.0 / float(steps.size())
+					var on_progress:Callable = func(done:int, total:int) -> void:
+						var percent:float = step_start + step_size * float(done) / float(maxi(total, 1))
+						load_binary_progress.emit(percent, str("Loading ", step_name, " (frame ", done, "/", total, ")..."))
+					var anim:Cutscene.Anim = Cutscene.load_anim_from_binary(filepath, on_progress)
 					if anim == null: _load_component_fail(steps[current_step])
 					else:
 						cutscene.anims.append(anim)
+		
+		# Weapon Animations
+		elif !weaponanim_aux_palette_file.is_empty() and steps[current_step] == weaponanim_aux_palette_file:
+			weaponanim = WeaponAnim.new()
+			if !weaponanim.load_aux_palettes_from_binary(str(data_dir, "/", steps[current_step])): _load_component_fail(steps[current_step])
+		elif !weaponanim_position_file.is_empty() and steps[current_step] == weaponanim_position_file:
+			if weaponanim == null or !weaponanim.load_positions_from_binary(str(data_dir, "/", steps[current_step])): _load_component_fail(steps[current_step])
+		elif !weaponanim_frames_file.is_empty() and steps[current_step] == _weaponanim_frames_step():
+			# reuse the already decoded graphics archive, load the file if it isn't one of the graphics files
+			var imgarchive:ImageArchive = null
+			for archive in graphics:
+				if archive.archive_name == weaponanim_frames_file:
+					imgarchive = archive
+					break
+			if imgarchive == null:
+				imgarchive = ImageArchive.load_graphics_file(str(data_dir, "/", weaponanim_frames_file))
+				if imgarchive: imgarchive.archive_name = weaponanim_frames_file
+			if weaponanim == null or !weaponanim.set_frames_from_archive(imgarchive): _load_component_fail(steps[current_step])
+		
+		# Levels
+		elif level_steps.has(steps[current_step]):
+			if level_data.is_empty():
+				level_data = FileAccess.get_file_as_bytes(str(data_dir, "/", level_file))
+			var level_index:int = level_steps[steps[current_step]]
+			var level:Level = null
+			if !level_data.is_empty(): level = Level.load_from_ark_data(level_data, level_index)
+			if level == null: _load_component_fail(steps[current_step])
+			else:
+				levels.append(level)
 		else:
 			handled_step = false
 		

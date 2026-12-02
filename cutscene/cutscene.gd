@@ -56,7 +56,8 @@ static func load_control_from_binary(filepath:String) -> PackedByteArray:
 	print("Loading Cutscene control file from ", filepath)
 	return FileAccess.get_file_as_bytes(filepath)
 
-static func load_anim_from_binary(filepath:String) -> Anim:
+# progress_callback (optional) is called as progress_callback.call(frames_done:int, frame_count:int) while decoding
+static func load_anim_from_binary(filepath:String, progress_callback:Callable = Callable()) -> Anim:
 	print("Loading Cutscene animation from ", filepath)
 	var data:PackedByteArray = FileAccess.get_file_as_bytes(filepath)
 	if data.size() < LPF_PAGES_OFFSET:
@@ -117,6 +118,7 @@ static func load_anim_from_binary(filepath:String) -> Anim:
 				start += extra + (extra & 1)
 			decode_record(data, start, rec_end, buf)
 		anim.frames.append(buf.duplicate())
+		if progress_callback.is_valid(): progress_callback.call(r + 1, record_count)
 
 	print("Cutscene animation ", anim.file_name, ": ", anim.width, "x", anim.height, ", ", anim.frames.size(), " frames, ", anim.fps, " fps")
 	return anim

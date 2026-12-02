@@ -1,0 +1,156 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://editors/weapon_anim_editor.gd" id="1_weap"]
+[ext_resource type="Shader" uid="uid://ct1pllwidq8iv" path="res://shaders/palette_rotation_uw1.gdshader" id="2_shdr"]
+[ext_resource type="Script" uid="uid://dp3x0w4ywa0le" path="res://cam2d/cam2d.gd" id="3_cam"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_weap"]
+shader = ExtResource("2_shdr")
+shader_parameter/palette_index = 0
+shader_parameter/has_aux_palette = false
+shader_parameter/aux_palette = 0
+shader_parameter/has_mapper = false
+shader_parameter/mapper_index = 0
+
+[node name="weapon_anim_editor" type="PanelContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_weap")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+text = "Weapon:"
+
+[node name="OptionButtonWeapon" type="OptionButton" parent="VBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+text = "Hand:"
+
+[node name="OptionButtonHand" type="OptionButton" parent="VBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Label3" type="Label" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+text = "Attack:"
+
+[node name="OptionButtonAttack" type="OptionButton" parent="VBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Label5" type="Label" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+text = "Skin:"
+
+[node name="OptionButtonSkin" type="OptionButton" parent="VBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Label4" type="Label" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+text = "FPS:"
+
+[node name="SpinBoxFPS" type="SpinBox" parent="VBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 1.0
+max_value = 60.0
+value = 8.0
+
+[node name="LabelInfo" type="Label" parent="VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="VBoxContainer/SubViewportContainer"]
+handle_input_locally = false
+size = Vector2i(1152, 598)
+render_target_update_mode = 4
+
+[node name="Node2D" type="Node2D" parent="VBoxContainer/SubViewportContainer/SubViewport"]
+
+[node name="ColorRectView" type="ColorRect" parent="VBoxContainer/SubViewportContainer/SubViewport/Node2D"]
+unique_name_in_owner = true
+offset_top = -112.0
+offset_right = 176.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="VBoxContainer/SubViewportContainer/SubViewport/Node2D"]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_weap")
+centered = false
+
+[node name="Line2DView" type="Line2D" parent="VBoxContainer/SubViewportContainer/SubViewport/Node2D"]
+unique_name_in_owner = true
+points = PackedVector2Array(0, 0, 176, 0, 176, -112, 0, -112, 0, 0)
+width = 0.5
+default_color = Color(0.4, 0.4, 0.6, 1)
+
+[node name="Camera2D" type="Camera2D" parent="VBoxContainer/SubViewportContainer/SubViewport/Node2D"]
+unique_name_in_owner = true
+position = Vector2(88, -56)
+zoom = Vector2(4, 4)
+script = ExtResource("3_cam")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="VBoxContainer/SubViewportContainer/SubViewport"]
+
+[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer"]
+custom_minimum_size = Vector2(150, 0)
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -75.0
+offset_top = -40.0
+offset_right = 75.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer/PanelContainer"]
+layout_mode = 2
+
+[node name="ButtonLeft" type="Button" parent="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer/PanelContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "<"
+
+[node name="ButtonPlay" type="Button" parent="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer/PanelContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "||"
+
+[node name="ButtonRight" type="Button" parent="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer/PanelContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = ">"
+
+[connection signal="item_selected" from="VBoxContainer/HBoxContainer/OptionButtonWeapon" to="." method="_on_option_button_weapon_item_selected"]
+[connection signal="item_selected" from="VBoxContainer/HBoxContainer/OptionButtonHand" to="." method="_on_option_button_hand_item_selected"]
+[connection signal="item_selected" from="VBoxContainer/HBoxContainer/OptionButtonAttack" to="." method="_on_option_button_attack_item_selected"]
+[connection signal="item_selected" from="VBoxContainer/HBoxContainer/OptionButtonSkin" to="." method="_on_option_button_skin_item_selected"]
+[connection signal="value_changed" from="VBoxContainer/HBoxContainer/SpinBoxFPS" to="." method="_on_spin_box_fps_value_changed"]
+[connection signal="pressed" from="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer/PanelContainer/HBoxContainer/ButtonLeft" to="." method="_on_button_left_pressed"]
+[connection signal="pressed" from="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer/PanelContainer/HBoxContainer/ButtonPlay" to="." method="_on_button_play_pressed"]
+[connection signal="pressed" from="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer/PanelContainer/HBoxContainer/ButtonRight" to="." method="_on_button_right_pressed"]

@@ -1,6 +1,6 @@
 extends Node2D
 
-enum DataEditor{NONE, PALETTES, BITMAPS, GRAPHICS, TEXTURES, FONTS, CRITTERS, CUTSCENES, SHADER}
+enum DataEditor{NONE, PALETTES, BITMAPS, GRAPHICS, TEXTURES, FONTS, CRITTERS, CUTSCENES, WEAPONS, LEVELS, SHADER}
 
 var games:Array = []
 var cur_game:GameDef = GameDef.new()
@@ -54,6 +54,15 @@ func set_editor(editor:DataEditor):
 		DataEditor.CUTSCENES:
 			new_dlg = preload("res://editors/cutscene_editor.tscn").instantiate()
 			new_dlg.cutscenes = cur_game.cutscenes
+		DataEditor.WEAPONS:
+			new_dlg = preload("res://editors/weapon_anim_editor.tscn").instantiate()
+			new_dlg.palette = cur_game.palette
+			new_dlg.weaponanim = cur_game.weaponanim
+		DataEditor.LEVELS:
+			new_dlg = preload("res://editors/level_editor.tscn").instantiate()
+			new_dlg.palette = cur_game.palette
+			new_dlg.textures = cur_game.textures
+			new_dlg.levels = cur_game.levels
 		DataEditor.SHADER:
 			new_dlg = preload("res://editors/shader_editor.tscn").instantiate()
 			new_dlg.pmap = cur_game.light_palette_map
@@ -110,6 +119,12 @@ func _on_button_edit_critters_pressed() -> void:
 
 func _on_button_edit_cutscenes_pressed() -> void:
 	set_editor(DataEditor.CUTSCENES)
+
+func _on_button_edit_weapons_pressed() -> void:
+	set_editor(DataEditor.WEAPONS)
+
+func _on_button_edit_levels_pressed() -> void:
+	set_editor(DataEditor.LEVELS)
 
 func _on_button_edit_shaders_pressed() -> void:
 	set_editor(DataEditor.SHADER)
