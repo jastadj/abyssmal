@@ -57,6 +57,14 @@ text = "Textures"
 layout_mode = 2
 text = "Fonts"
 
+[node name="ButtonEditCritters" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=1873540291]
+layout_mode = 2
+text = "Critters"
+
+[node name="ButtonEditCutscenes" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=1286357914]
+layout_mode = 2
+text = "Cutscenes"
+
 [node name="ButtonEditShaders" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=643613430]
 layout_mode = 2
 text = "Shaders"
@@ -83,5 +91,7 @@ size_flags_vertical = 3
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditGraphics" to="." method="_on_button_edit_graphics_pressed"]
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditTextures" to="." method="_on_button_edit_textures_pressed"]
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditFonts" to="." method="_on_button_edit_fonts_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditCritters" to="." method="_on_button_edit_critters_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditCutscenes" to="." method="_on_button_edit_cutscenes_pressed"]
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditShaders" to="." method="_on_button_edit_shaders_pressed"]
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/ButtonLoadData" to="." method="_on_button_load_data_pressed"]

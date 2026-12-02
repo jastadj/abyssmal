@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://editors/cutscene_editor.gd" id="1_cuts"]
+[ext_resource type="Shader" path="res://shaders/cutscene_palette.gdshader" id="2_shdr"]
+[ext_resource type="Script" uid="uid://dp3x0w4ywa0le" path="res://cam2d/cam2d.gd" id="3_cam"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cuts"]
+shader = ExtResource("2_shdr")
+
+[node name="cutscene_editor" type="PanelContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cuts")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+text = "Cutscene:"
+
+[node name="OptionButtonCutscene" type="OptionButton" parent="VBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+text = "Animation:"
+
+[node name="OptionButtonAnim" type="OptionButton" parent="VBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Label4" type="Label" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+text = "FPS:"
+
+[node name="SpinBoxFPS" type="SpinBox" parent="VBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 1.0
+max_value = 60.0
+value = 6.0
+
+[node name="LabelInfo" type="Label" parent="VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="VBoxContainer/SubViewportContainer"]
+handle_input_locally = false
+size = Vector2i(1152, 598)
+render_target_update_mode = 4
+
+[node name="Node2D" type="Node2D" parent="VBoxContainer/SubViewportContainer/SubViewport"]
+
+[node name="Sprite2D" type="Sprite2D" parent="VBoxContainer/SubViewportContainer/SubViewport/Node2D"]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_cuts")
+centered = false
+
+[node name="Camera2D" type="Camera2D" parent="VBoxContainer/SubViewportContainer/SubViewport/Node2D"]
+unique_name_in_owner = true
+position = Vector2(160, 100)
+zoom = Vector2(2, 2)
+script = ExtResource("3_cam")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="VBoxContainer/SubViewportContainer/SubViewport"]
+
+[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer"]
+custom_minimum_size = Vector2(150, 0)
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -75.0
+offset_top = -40.0
+offset_right = 75.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer/PanelContainer"]
+layout_mode = 2
+
+[node name="ButtonLeft" type="Button" parent="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer/PanelContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "<"
+
+[node name="ButtonPlay" type="Button" parent="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer/PanelContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "||"
+
+[node name="ButtonRight" type="Button" parent="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer/PanelContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = ">"
+
+[connection signal="item_selected" from="VBoxContainer/HBoxContainer/OptionButtonCutscene" to="." method="_on_option_button_cutscene_item_selected"]
+[connection signal="item_selected" from="VBoxContainer/HBoxContainer/OptionButtonAnim" to="." method="_on_option_button_anim_item_selected"]
+[connection signal="value_changed" from="VBoxContainer/HBoxContainer/SpinBoxFPS" to="." method="_on_spin_box_fps_value_changed"]
+[connection signal="pressed" from="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer/PanelContainer/HBoxContainer/ButtonLeft" to="." method="_on_button_left_pressed"]
+[connection signal="pressed" from="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer/PanelContainer/HBoxContainer/ButtonPlay" to="." method="_on_button_play_pressed"]
+[connection signal="pressed" from="VBoxContainer/SubViewportContainer/SubViewport/CanvasLayer/PanelContainer/HBoxContainer/ButtonRight" to="." method="_on_button_right_pressed"]

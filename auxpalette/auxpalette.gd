@@ -1,5 +1,5 @@
 class_name AuxPalette
-extends Node
+extends RefCounted
 
 # Aux palettes are mini palettes (16 colors) that reference indices into palette #0
 

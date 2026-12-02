@@ -93,6 +93,6 @@ func create_texture(string:String, color_index:int) -> ImageTexture:
 				for row in range(height):
 					for bit in range(g.width):
 						if g.data[row] & int(pow(2.0, bit)):
-							img.set_pixel(x_pos + (g.width - bit), y_pos + row, color)
+							img.set_pixel(x_pos + (g.width - 1 - bit), y_pos + row, color)
 				x_pos += g.width
 	return ImageTexture.create_from_image(img)

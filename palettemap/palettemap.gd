@@ -1,5 +1,5 @@
 class_name PaletteMap
-extends Node
+extends RefCounted
 
 # Palette maps remap palette colors (only for palette 0?)
 

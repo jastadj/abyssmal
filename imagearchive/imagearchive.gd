@@ -1,5 +1,5 @@
 class_name ImageArchive
-extends Node
+extends RefCounted
 
 enum FILE_FORMAT{INVALID, GR, TR, CR, SR, AR}
 
@@ -54,13 +54,17 @@ static func load_graphics_file(filepath:String) -> ImageArchive:
 			di += 4
 		
 		# get image at offsets
+		var images_by_offset:Dictionary = {} # several entries can share one image offset
 		for i in range(0, offsets.size()):
 			
-			# if null record, add null entry
-			if (i > 0):
-				if (offsets[i] == offsets[i-1]) or (offsets[i] >= data.size()):
-					imgarchive.images.append(null)
-					continue
+			# offset past end of file: null record
+			if offsets[i] >= data.size():
+				imgarchive.images.append(null)
+				continue
+			# offset already decoded: entries share the same image
+			if images_by_offset.has(offsets[i]):
+				imgarchive.images.append(images_by_offset[offsets[i]])
+				continue
 			
 			# IMAGE HEADER
 			var ioff:int = offsets[i]
@@ -99,7 +103,7 @@ static func load_graphics_file(filepath:String) -> ImageArchive:
 				for n in range(0, data_size):
 					var byte:int = data.decode_u8(ioff)
 					ioff += 1
-					pixel_data[(n*2)] = byte & 0xf0 >> 4
+					pixel_data[(n*2)] = (byte & 0xf0) >> 4
 					if( (n*2) + 1 >= pixel_count): continue
 					pixel_data[(n*2)+1] = byte & 0xf
 			# run length encoded
@@ -107,20 +111,9 @@ static func load_graphics_file(filepath:String) -> ImageArchive:
 			image_type == IndexedImage.IMAGE_FORMAT.FMT_5BIT_RLE):
 				var word_size:int = 4
 				if image_type == IndexedImage.IMAGE_FORMAT.FMT_5BIT_RLE: word_size = 5
-				if word_size == 4:
-					data_size = ceil( float(data_size) / 2.0)
-				else:
-					data_size = ceil( float(data_size*5)/8.0)
-				# create bitstream
-				var bit_stream = []
-				for b in range(0, data_size):
-					var byte:int = data.decode_u8(ioff)
-					ioff += 1
-					for n in range(0, 8):
-						bit_stream.append( (byte & (0x1 << 7-n)) >> (7-n) )
-				pixel_data = decode_rle_bitstream(word_size, bit_stream)
-				if pixel_data.size() > pixel_count:
-					pixel_data.resize(pixel_count)
+				var byte_count:int = ceili(float(data_size * word_size) / 8.0)
+				pixel_data = decode_rle(data, ioff, byte_count, word_size, pixel_count)
+				ioff += byte_count
 			else:
 				printerr("Error loading graphics file ", filepath, " at offset ", offsets[i], " : unrecognized image type ", image_type)
 				return null
@@ -134,6 +127,7 @@ static func load_graphics_file(filepath:String) -> ImageArchive:
 			var texture:ImageTexture = indexedimage.generate_texture()
 			if texture:
 				imgarchive.images.append(indexedimage)
+				images_by_offset[offsets[i]] = indexedimage
 			else:
 				printerr("Error generating image data from ", filepath, " at offset ", offsets[i])
 				return null
@@ -141,63 +135,80 @@ static func load_graphics_file(filepath:String) -> ImageArchive:
 		return imgarchive
 	return null
 
-static func decode_rle_bitstream(word_size:int, bits:Array):
-	var repeat_mode = true
-	var atom_map = []
+# Reads big-endian (MSB first) words of word_size bits from a byte range.
+class RLEBitReader:
+	var data:PackedByteArray
+	var bit_pos:int = 0
+	var bit_end:int = 0
+	var word_size:int = 4
 	
-	# decode bits
-	while (bits.size() >= word_size):
-		
-		# get a count
-		var count = rle_get_count(bits, word_size)
-		
+	func _init(p_data:PackedByteArray, offset:int, byte_count:int, p_word_size:int):
+		data = p_data
+		word_size = p_word_size
+		bit_pos = offset * 8
+		bit_end = mini(offset + byte_count, data.size()) * 8
+	
+	func has_word() -> bool:
+		return bit_end - bit_pos >= word_size
+	
+	func word() -> int:
+		if !has_word():
+			bit_pos = bit_end
+			return 0
+		var val:int = 0
+		for i in range(word_size):
+			val = (val << 1) | ((data[bit_pos >> 3] >> (7 - (bit_pos & 7))) & 1)
+			bit_pos += 1
+		return val
+	
+	func count() -> int:
+		var c:int = word()
+		# if count == 0, get two more words
+		if c == 0:
+			# note: shift by 4 bits regardless of word size (verified against UW1 data, the spec says word size)
+			c = (word() << 4) | word()
+			# if count is still == 0, get three more words
+			if c == 0:
+				var c3:int = word()
+				var c4:int = word()
+				var c5:int = word()
+				c = (c3 << 8) | (c4 << 4) | c5
+		return c
+
+# Decodes run-length encoded pixel data (4-bit or 5-bit words) starting at offset.
+# Stops once pixel_count pixels are decoded; output is always exactly pixel_count long (padded with 0).
+static func decode_rle(data:PackedByteArray, offset:int, byte_count:int, word_size:int, pixel_count:int) -> Array:
+	var reader := RLEBitReader.new(data, offset, byte_count, word_size)
+	var pixels:Array = []
+	var repeat_mode:bool = true
+	
+	while reader.has_word() and pixels.size() < pixel_count:
+		var count:int = reader.count()
 		# repeat mode
-		if (repeat_mode):
+		if repeat_mode:
 			# if count == 1, skip this record and do a run
-			if (count == 1):
+			if count == 1:
 				repeat_mode = false
 				continue
 			# if count == 2, perform multiple repeats
-			elif (count == 2):
-				var repeats = rle_get_count(bits, word_size)
+			elif count == 2:
+				var repeats:int = reader.count()
 				while repeats > 0:
-					count = rle_get_count(bits, word_size)
-					var value = rle_extract_word(bits, word_size)
-					while count > 0:
-						atom_map.append(value)
-						count -= 1
+					var c:int = reader.count()
+					var value:int = reader.word()
+					for n in range(c): pixels.append(value)
 					repeats -= 1
 			else:
-				var val = rle_extract_word(bits, word_size)
-				for n in range(0, count):
-					atom_map.append(val)
+				var value:int = reader.word()
+				for n in range(count): pixels.append(value)
 		# run mode
 		else:
-			for i in range(0, count):
-				atom_map.append(rle_extract_word(bits, word_size))
+			for n in range(count): pixels.append(reader.word())
 		repeat_mode = !repeat_mode
 	
-	return atom_map;
-
-static func rle_get_count(bits:Array, wordsize):
-	var count = rle_extract_word(bits, wordsize)
-	# if count == 0, get two more words
-	if (!count):
-		var count1 = rle_extract_word(bits, wordsize)
-		var count2 = rle_extract_word(bits, wordsize)
-		count = count1 << 4 | count2 # note: when shifting, shift by 4 bits regardless of wordcount
-		# if count is still == 0, get three more words
-		if(!count):
-			var count3 = rle_extract_word(bits,wordsize)
-			var count4 = rle_extract_word(bits,wordsize)
-			var count5 = rle_extract_word(bits,wordsize)
-			count = (count3 << 8) | (count4 << 4) | count5
-	return count
-
-static func rle_extract_word(bits:Array, word_size:int):
-	var val = 0
-	if(bits.size() == 0 or bits.size() < word_size): return val
-	for i in range(0, word_size):
-		val = (val << 1) | bits[0]
-		bits.pop_front()
-	return val
+	# drop junk pixels past the image / pad if short
+	var decoded_size:int = pixels.size()
+	pixels.resize(pixel_count)
+	for k in range(decoded_size, pixel_count):
+		pixels[k] = 0
+	return pixels

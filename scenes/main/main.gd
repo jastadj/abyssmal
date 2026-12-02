@@ -1,6 +1,6 @@
 extends Node2D
 
-enum DataEditor{NONE, PALETTES, BITMAPS, GRAPHICS, TEXTURES, FONTS, SHADER}
+enum DataEditor{NONE, PALETTES, BITMAPS, GRAPHICS, TEXTURES, FONTS, CRITTERS, CUTSCENES, SHADER}
 
 var games:Array = []
 var cur_game:GameDef = GameDef.new()
@@ -47,6 +47,13 @@ func set_editor(editor:DataEditor):
 			new_dlg = preload("res://editors/font_editor.tscn").instantiate()
 			new_dlg.palette = cur_game.palette
 			new_dlg.fonts = cur_game.fonts
+		DataEditor.CRITTERS:
+			new_dlg = preload("res://editors/critter_anim_editor.tscn").instantiate()
+			new_dlg.palette = cur_game.palette
+			new_dlg.critteranim = cur_game.critteranim
+		DataEditor.CUTSCENES:
+			new_dlg = preload("res://editors/cutscene_editor.tscn").instantiate()
+			new_dlg.cutscenes = cur_game.cutscenes
 		DataEditor.SHADER:
 			new_dlg = preload("res://editors/shader_editor.tscn").instantiate()
 			new_dlg.pmap = cur_game.light_palette_map
@@ -56,7 +63,7 @@ func set_editor(editor:DataEditor):
 func _ready():
 	build_game_list()
 	# test
-	if Settings.has("Ultima Underworld 1"):
+	if false and Settings.has("Ultima Underworld 1"):
 		cur_game = games[0]
 		cur_game.data_dir = Settings.read("Ultima Underworld 1")
 		cur_game.load_binaries()
@@ -98,5 +105,11 @@ func _on_button_edit_textures_pressed() -> void:
 func _on_button_edit_fonts_pressed() -> void:
 	set_editor(DataEditor.FONTS)
 	
+func _on_button_edit_critters_pressed() -> void:
+	set_editor(DataEditor.CRITTERS)
+
+func _on_button_edit_cutscenes_pressed() -> void:
+	set_editor(DataEditor.CUTSCENES)
+
 func _on_button_edit_shaders_pressed() -> void:
 	set_editor(DataEditor.SHADER)

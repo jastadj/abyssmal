@@ -1,5 +1,5 @@
 class_name Palette
-extends Node
+extends RefCounted
 
 # Palettes are 256 colors.
 # Palette 0 is the main palette.
