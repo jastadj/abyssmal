@@ -111,6 +111,10 @@ text = "Objects"
 layout_mode = 2
 text = "Mobs (NPCs)"
 
+[node name="ButtonEditAbyssmalLevels" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Editors"]
+layout_mode = 2
+text = "Levels"
+
 [node name="ButtonLoadData" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft" unique_id=1111715114]
 unique_name_in_owner = true
 visible = false
@@ -145,3 +149,4 @@ size_flags_vertical = 3
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Editors/ButtonEditUI" to="." method="_on_button_edit_ui_pressed"]
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Editors/ButtonEditAbyssmalObjects" to="." method="_on_button_edit_abyssmal_objects_pressed"]
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Editors/ButtonEditAbyssmalMobs" to="." method="_on_button_edit_abyssmal_mobs_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Editors/ButtonEditAbyssmalLevels" to="." method="_on_button_edit_abyssmal_levels_pressed"]

@@ -1,6 +1,6 @@
 extends Node2D
 
-enum DataEditor{NONE, PALETTES, BITMAPS, GRAPHICS, TEXTURES, FONTS, CRITTERS, CUTSCENES, WEAPONS, LEVELS, STRINGS, OBJECTDATA, OBJECTCOMBINE, SHADER, UI, ABYSSMAL_OBJECTS, ABYSSMAL_MOBS}
+enum DataEditor{NONE, PALETTES, BITMAPS, GRAPHICS, TEXTURES, FONTS, CRITTERS, CUTSCENES, WEAPONS, LEVELS, STRINGS, OBJECTDATA, OBJECTCOMBINE, SHADER, UI, ABYSSMAL_OBJECTS, ABYSSMAL_MOBS, ABYSSMAL_LEVELS}
 
 var games:Array = []
 var cur_game:GameDef = GameDef.new()
@@ -86,6 +86,9 @@ func set_editor(editor:DataEditor):
 		DataEditor.ABYSSMAL_MOBS:
 			new_dlg = preload("res://editors/abyssmal_mob_editor.tscn").instantiate()
 			new_dlg.gamedef = cur_game
+		DataEditor.ABYSSMAL_LEVELS:
+			new_dlg = preload("res://editors/abyssmal_level_editor.tscn").instantiate()
+			new_dlg.gamedef = cur_game
 	if new_dlg:
 		%PanelContainerEditor.add_child(new_dlg)
 
@@ -166,3 +169,6 @@ func _on_button_edit_abyssmal_objects_pressed() -> void:
 
 func _on_button_edit_abyssmal_mobs_pressed() -> void:
 	set_editor(DataEditor.ABYSSMAL_MOBS)
+
+func _on_button_edit_abyssmal_levels_pressed() -> void:
+	set_editor(DataEditor.ABYSSMAL_LEVELS)
