@@ -73,6 +73,10 @@ text = "Weapons"
 layout_mode = 2
 text = "Levels"
 
+[node name="ButtonEditStrings" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=1739204816]
+layout_mode = 2
+text = "Strings"
+
 [node name="ButtonEditShaders" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=643613430]
 layout_mode = 2
 text = "Shaders"
@@ -103,5 +107,6 @@ size_flags_vertical = 3
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditCutscenes" to="." method="_on_button_edit_cutscenes_pressed"]
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditWeapons" to="." method="_on_button_edit_weapons_pressed"]
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditLevels" to="." method="_on_button_edit_levels_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditStrings" to="." method="_on_button_edit_strings_pressed"]
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditShaders" to="." method="_on_button_edit_shaders_pressed"]
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/ButtonLoadData" to="." method="_on_button_load_data_pressed"]

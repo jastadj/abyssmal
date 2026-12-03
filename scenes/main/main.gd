@@ -1,6 +1,6 @@
 extends Node2D
 
-enum DataEditor{NONE, PALETTES, BITMAPS, GRAPHICS, TEXTURES, FONTS, CRITTERS, CUTSCENES, WEAPONS, LEVELS, SHADER}
+enum DataEditor{NONE, PALETTES, BITMAPS, GRAPHICS, TEXTURES, FONTS, CRITTERS, CUTSCENES, WEAPONS, LEVELS, STRINGS, SHADER}
 
 var games:Array = []
 var cur_game:GameDef = GameDef.new()
@@ -63,6 +63,9 @@ func set_editor(editor:DataEditor):
 			new_dlg.palette = cur_game.palette
 			new_dlg.textures = cur_game.textures
 			new_dlg.levels = cur_game.levels
+		DataEditor.STRINGS:
+			new_dlg = preload("res://editors/strings_editor.tscn").instantiate()
+			new_dlg.strings = cur_game.strings
 		DataEditor.SHADER:
 			new_dlg = preload("res://editors/shader_editor.tscn").instantiate()
 			new_dlg.pmap = cur_game.light_palette_map
@@ -125,6 +128,9 @@ func _on_button_edit_weapons_pressed() -> void:
 
 func _on_button_edit_levels_pressed() -> void:
 	set_editor(DataEditor.LEVELS)
+
+func _on_button_edit_strings_pressed() -> void:
+	set_editor(DataEditor.STRINGS)
 
 func _on_button_edit_shaders_pressed() -> void:
 	set_editor(DataEditor.SHADER)

@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://editors/strings_editor.gd" id="1_strs"]
+
+[node name="strings_editor" type="PanelContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_strs")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="HBoxContainerTop" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainerTop"]
+layout_mode = 2
+text = "Language:"
+
+[node name="OptionButtonLanguage" type="OptionButton" parent="VBoxContainer/HBoxContainerTop"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+
+[node name="LabelInfo" type="Label" parent="VBoxContainer/HBoxContainerTop"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HSplitContainer" type="HSplitContainer" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ItemListBlocks" type="ItemList" parent="VBoxContainer/HSplitContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+
+[node name="VBoxContainerStrings" type="VBoxContainer" parent="VBoxContainer/HSplitContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HBoxContainerFilter" type="HBoxContainer" parent="VBoxContainer/HSplitContainer/VBoxContainerStrings"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/HSplitContainer/VBoxContainerStrings/HBoxContainerFilter"]
+layout_mode = 2
+text = "Filter:"
+
+[node name="LineEditFilter" type="LineEdit" parent="VBoxContainer/HSplitContainer/VBoxContainerStrings/HBoxContainerFilter"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "text in this block"
+clear_button_enabled = true
+
+[node name="ItemListStrings" type="ItemList" parent="VBoxContainer/HSplitContainer/VBoxContainerStrings"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LabelString" type="Label" parent="VBoxContainer/HSplitContainer/VBoxContainerStrings"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "No string selected."
+
+[node name="TextEditString" type="TextEdit" parent="VBoxContainer/HSplitContainer/VBoxContainerStrings"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+editable = false
+wrap_mode = 1
+
+[connection signal="item_selected" from="VBoxContainer/HBoxContainerTop/OptionButtonLanguage" to="." method="_on_option_button_language_item_selected"]
+[connection signal="item_selected" from="VBoxContainer/HSplitContainer/ItemListBlocks" to="." method="_on_item_list_blocks_item_selected"]
+[connection signal="text_changed" from="VBoxContainer/HSplitContainer/VBoxContainerStrings/HBoxContainerFilter/LineEditFilter" to="." method="_on_line_edit_filter_text_changed"]
+[connection signal="item_selected" from="VBoxContainer/HSplitContainer/VBoxContainerStrings/ItemListStrings" to="." method="_on_item_list_strings_item_selected"]
+[connection signal="text_changed" from="VBoxContainer/HSplitContainer/VBoxContainerStrings/TextEditString" to="." method="_on_text_edit_string_text_changed"]

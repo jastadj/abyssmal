@@ -55,6 +55,11 @@ var level_file := String()
 var level_count:int = 0
 var levels:Array[Level] = []
 
+# game strings, keyed by language ("english", ...) so more languages can be added later
+const DEFAULT_LANGUAGE:String = "english"
+var string_files:Dictionary = {} # language -> file path
+var strings:Dictionary = {} # language -> StringPack
+
 # data loader
 var _load_thread:Thread = null
 var _load_failed:bool = false
@@ -286,6 +291,10 @@ static func get_uw1() -> GameDef:
 	# levels
 	gd.level_file = "DATA/LEV.ARK"
 	gd.level_count = Level.UW1_LEVEL_COUNT
+	# strings
+	gd.string_files = {
+		"english": "DATA/STRINGS.PAK"
+	}
 	
 	return gd
 
@@ -316,6 +325,21 @@ func _weaponanim_frames_step() -> String:
 # load step name for a level (0 based), one step per level in the level file
 func _level_step(level_index:int) -> String:
 	return str(level_file, " (level ", level_index + 1, ")")
+
+# load step name for a language's string file
+func _strings_step(language:String) -> String:
+	return str(string_files[language], " (", language, " strings)")
+
+# get the strings for a language, falling back to the default language
+func get_strings(language:String = DEFAULT_LANGUAGE) -> StringPack:
+	if strings.has(language): return strings[language]
+	return strings.get(DEFAULT_LANGUAGE, null)
+
+# get a single string (block number, string index) for a language
+func get_string(block:int, index:int, language:String = DEFAULT_LANGUAGE) -> String:
+	var pack:StringPack = get_strings(language)
+	if pack == null: return ""
+	return pack.get_string(block, index)
 
 # find a cutscene by name (CSxxx), adding it if it doesn't exist yet
 func _get_cutscene(cutscene_name:String) -> Cutscene:
@@ -356,6 +380,10 @@ func _load_binaries_thread():
 			level_steps[_level_step(i)] = i
 			steps.append(_level_step(i))
 	var level_data:PackedByteArray = PackedByteArray() # LEV.ARK, read once for all level steps
+	var string_steps:Dictionary = {} # step name -> language
+	for language in string_files:
+		string_steps[_strings_step(language)] = language
+		steps.append(_strings_step(language))
 	
 	_load_failed = false
 	
@@ -372,6 +400,7 @@ func _load_binaries_thread():
 	cutscenes = []
 	weaponanim = null
 	levels = []
+	strings = {}
 	
 	while !_load_failed:
 		var handled_step:bool = true
@@ -525,6 +554,20 @@ func _load_binaries_thread():
 			if level == null: _load_component_fail(steps[current_step])
 			else:
 				levels.append(level)
+		
+		# Strings
+		elif string_steps.has(steps[current_step]):
+			var language:String = string_steps[steps[current_step]]
+			var step_name:String = steps[current_step]
+			var step_start:float = float(current_step) / float(steps.size())
+			var step_size:float = 1.0 / float(steps.size())
+			var on_progress:Callable = func(done:int, total:int) -> void:
+				var percent:float = step_start + step_size * float(done) / float(maxi(total, 1))
+				load_binary_progress.emit(percent, str("Loading ", step_name, " (block ", done, "/", total, ")..."))
+			var pack:StringPack = StringPack.load_from_binary(str(data_dir, "/", string_files[language]), on_progress)
+			if pack == null: _load_component_fail(steps[current_step])
+			else:
+				strings[language] = pack
 		else:
 			handled_step = false
 		
