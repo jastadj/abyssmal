@@ -1,6 +1,6 @@
 extends Node2D
 
-enum DataEditor{NONE, PALETTES, BITMAPS, GRAPHICS, TEXTURES, FONTS, CRITTERS, CUTSCENES, WEAPONS, LEVELS, STRINGS, OBJECTDATA, OBJECTCOMBINE, SHADER, UI}
+enum DataEditor{NONE, PALETTES, BITMAPS, GRAPHICS, TEXTURES, FONTS, CRITTERS, CUTSCENES, WEAPONS, LEVELS, STRINGS, OBJECTDATA, OBJECTCOMBINE, SHADER, UI, ABYSSMAL_OBJECTS, ABYSSMAL_MOBS}
 
 var games:Array = []
 var cur_game:GameDef = GameDef.new()
@@ -80,6 +80,12 @@ func set_editor(editor:DataEditor):
 		DataEditor.UI:
 			new_dlg = preload("res://editors/ui_editor.tscn").instantiate()
 			new_dlg.gamedef = cur_game
+		DataEditor.ABYSSMAL_OBJECTS:
+			new_dlg = preload("res://editors/abyssmal_object_editor.tscn").instantiate()
+			new_dlg.gamedef = cur_game
+		DataEditor.ABYSSMAL_MOBS:
+			new_dlg = preload("res://editors/abyssmal_mob_editor.tscn").instantiate()
+			new_dlg.gamedef = cur_game
 	if new_dlg:
 		%PanelContainerEditor.add_child(new_dlg)
 
@@ -154,3 +160,9 @@ func _on_button_edit_shaders_pressed() -> void:
 
 func _on_button_edit_ui_pressed() -> void:
 	set_editor(DataEditor.UI)
+
+func _on_button_edit_abyssmal_objects_pressed() -> void:
+	set_editor(DataEditor.ABYSSMAL_OBJECTS)
+
+func _on_button_edit_abyssmal_mobs_pressed() -> void:
+	set_editor(DataEditor.ABYSSMAL_MOBS)

@@ -103,6 +103,14 @@ metadata/_tab_index = 1
 layout_mode = 2
 text = "UI Editor"
 
+[node name="ButtonEditAbyssmalObjects" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Editors"]
+layout_mode = 2
+text = "Objects"
+
+[node name="ButtonEditAbyssmalMobs" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Editors"]
+layout_mode = 2
+text = "Mobs (NPCs)"
+
 [node name="ButtonLoadData" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft" unique_id=1111715114]
 unique_name_in_owner = true
 visible = false
@@ -135,3 +143,5 @@ size_flags_vertical = 3
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources/ButtonEditShaders" to="." method="_on_button_edit_shaders_pressed"]
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/ButtonLoadData" to="." method="_on_button_load_data_pressed"]
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Editors/ButtonEditUI" to="." method="_on_button_edit_ui_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Editors/ButtonEditAbyssmalObjects" to="." method="_on_button_edit_abyssmal_objects_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Editors/ButtonEditAbyssmalMobs" to="." method="_on_button_edit_abyssmal_mobs_pressed"]

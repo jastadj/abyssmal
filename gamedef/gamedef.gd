@@ -68,6 +68,14 @@ var object_data:Dictionary = {} # table name -> table Dictionary
 var object_combine_file := String()
 var object_combine:ObjectCombine = null
 
+# common object properties (COMOBJ.DAT), see CommonObjectData
+var common_object_data_file := String()
+var common_object_data:CommonObjectData = null
+
+# converted abyssmal data (object / mob master lists and levels), built from the raw data above as the last load step
+const ABYSSMAL_STEP:String = "abyssmal data (conversion)"
+var abyssmal:AbyssmalData = null
+
 # data loader
 var _load_thread:Thread = null
 var _load_failed:bool = false
@@ -307,6 +315,8 @@ static func get_uw1() -> GameDef:
 	gd.object_data_file = "DATA/OBJECTS.DAT"
 	# object combining recipes
 	gd.object_combine_file = "DATA/CMB.DAT"
+	# common object properties
+	gd.common_object_data_file = "DATA/COMOBJ.DAT"
 	
 	return gd
 
@@ -400,6 +410,9 @@ func _load_binaries_thread():
 		steps.append(object_data_file)
 	if !object_combine_file.is_empty():
 		steps.append(object_combine_file)
+	if !common_object_data_file.is_empty():
+		steps.append(common_object_data_file)
+	steps.append(ABYSSMAL_STEP)
 	
 	_load_failed = false
 	
@@ -419,6 +432,8 @@ func _load_binaries_thread():
 	strings = {}
 	object_data = {}
 	object_combine = null
+	common_object_data = null
+	abyssmal = null
 	
 	while !_load_failed:
 		var handled_step:bool = true
@@ -598,6 +613,16 @@ func _load_binaries_thread():
 		elif !object_combine_file.is_empty() and steps[current_step] == object_combine_file:
 			object_combine = ObjectCombine.load_from_binary(str(data_dir, "/", object_combine_file))
 			if object_combine == null: _load_component_fail(steps[current_step])
+		
+		# Common Object Properties
+		elif !common_object_data_file.is_empty() and steps[current_step] == common_object_data_file:
+			common_object_data = CommonObjectData.load_from_binary(str(data_dir, "/", common_object_data_file))
+			if common_object_data == null: _load_component_fail(steps[current_step])
+		
+		# Abyssmal conversion (always the last step, everything it reads is loaded by now)
+		elif steps[current_step] == ABYSSMAL_STEP:
+			abyssmal = AbyssmalConverter.convert_gamedef(self)
+			if abyssmal == null: _load_component_fail(steps[current_step])
 		else:
 			handled_step = false
 		
