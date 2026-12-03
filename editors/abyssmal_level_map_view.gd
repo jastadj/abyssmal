@@ -31,7 +31,12 @@ var level:AbyssmalLevel = null:
 	set(val):
 		level = val
 		queue_redraw()
-var floor_textures:Dictionary = {} # F32.TR texture id -> Texture2D (null if missing)
+var floor_textures:Dictionary = {} # F32.TR texture id -> indexed Texture2D (palette index in R, see IndexedImage), null if missing
+var palette_texture:Texture2D = null: # palette used by the floor shader
+	set(val):
+		palette_texture = val
+		if _floor_layer: (_floor_layer.material as ShaderMaterial).set_shader_parameter("palette_texture", val)
+		queue_redraw()
 var image_lookup:Callable = Callable() # OBJECTS.GR image index -> Texture2D (or null), used to draw instances
 var floor_mode:FloorMode = FloorMode.TEXTURES:
 	set(val):
@@ -63,6 +68,51 @@ var selected_instance:AbyssmalInstance = null:
 		queue_redraw()
 
 var _hover_cell:Vector2i = Vector2i(-1, -1)
+# floors are drawn by a child layer with the palette rotation shader (animated water / lava), behind
+# the walls and instances drawn here. Both layers are drawn behind this node, background first.
+var _background:Node2D = null
+var _floor_layer:Node2D = null
+
+const FLOOR_SHADER:Shader = preload("res://shaders/palette_rotation_uw1.gdshader")
+
+func _ready():
+	_background = Node2D.new()
+	_background.show_behind_parent = true
+	_background.draw.connect(_draw_background)
+	add_child(_background)
+	_floor_layer = Node2D.new()
+	_floor_layer.show_behind_parent = true
+	var floor_material:ShaderMaterial = ShaderMaterial.new()
+	floor_material.shader = FLOOR_SHADER
+	floor_material.set_shader_parameter("palette_index", 0)
+	floor_material.set_shader_parameter("has_aux_palette", false)
+	floor_material.set_shader_parameter("has_mapper", false)
+	floor_material.set_shader_parameter("palette_texture", palette_texture)
+	_floor_layer.material = floor_material
+	_floor_layer.draw.connect(_draw_textured_floors)
+	add_child(_floor_layer)
+
+func _floor_texture_for(cell:AbyssmalCell) -> Texture2D:
+	if floor_mode != FloorMode.TEXTURES or palette_texture == null: return null
+	return floor_textures.get(cell.floor_texture)
+
+func _draw_background():
+	_background.draw_rect(Rect2(Vector2.ZERO, map_px()), COLOR_SOLID)
+
+# indexed floor textures through the palette shader
+func _draw_textured_floors():
+	if level == null: return
+	for y in range(map_size().y):
+		for x in range(map_size().x):
+			var cell:AbyssmalCell = level.get_cell(x, y)
+			if cell.is_solid(): continue
+			var tex:Texture2D = _floor_texture_for(cell)
+			if tex == null: continue
+			var r:Rect2 = cell_rect(x, y)
+			var poly:PackedVector2Array = open_polygon(cell.type, r)
+			var uvs := PackedVector2Array()
+			for p in poly: uvs.append((p - r.position) / TILE_PX)
+			_floor_layer.draw_colored_polygon(poly, Color.WHITE, uvs, tex)
 var _dragging:bool = false
 
 func map_size() -> Vector2i:
@@ -163,13 +213,14 @@ func _draw_instance(instance:AbyssmalInstance, dot_radius:float, color:Color):
 		draw_circle(p, dot_radius, color)
 
 func _draw():
-	draw_rect(Rect2(Vector2.ZERO, map_px()), COLOR_SOLID)
+	if _background: _background.queue_redraw()
+	if _floor_layer: _floor_layer.queue_redraw()
 	if level == null: return
 	var font:Font = ThemeDB.fallback_font
 	var w:int = map_size().x
 	var h:int = map_size().y
 
-	# floors
+	# untextured floors (heights / plain mode, missing textures) and overlays; textured floors are in _floor_layer
 	for y in range(h):
 		for x in range(w):
 			var cell:AbyssmalCell = level.get_cell(x, y)
@@ -179,13 +230,7 @@ func _draw():
 			var color:Color = COLOR_OPEN
 			if floor_mode == FloorMode.HEIGHTS:
 				color = LOW_HEIGHT_COLOR.lerp(HIGH_HEIGHT_COLOR, cell.floor_height / float(AbyssmalCell.MAX_FLOOR_HEIGHT))
-			var tex:Texture2D = floor_textures.get(cell.floor_texture) if floor_mode == FloorMode.TEXTURES else null
-			if tex:
-				var uvs := PackedVector2Array()
-				for p in poly: uvs.append((p - r.position) / TILE_PX)
-				draw_colored_polygon(poly, Color.WHITE, uvs, tex)
-			else:
-				draw_colored_polygon(poly, color)
+			if _floor_texture_for(cell) == null: draw_colored_polygon(poly, color)
 			if show_no_magic and cell.has_flag(AbyssmalCell.Flag.NO_MAGIC):
 				draw_colored_polygon(poly, COLOR_NO_MAGIC)
 

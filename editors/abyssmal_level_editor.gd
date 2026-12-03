@@ -83,6 +83,7 @@ func _select_level(index:int):
 	level = data.levels[index] if data and index >= 0 and index < data.levels.size() else null
 	if %OptionButtonLevel.item_count > 0: %OptionButtonLevel.select(index)
 	%CheckBoxPaint.button_pressed = false
+	%MapView.palette_texture = gamedef.palette.texture if gamedef and gamedef.palette else null
 	%MapView.floor_textures = _build_floor_textures()
 	%MapView.level = level
 	_select_instance(null)
@@ -134,16 +135,25 @@ func _object_image(image_index:int) -> Texture2D:
 		_image_cache[image_index] = IndexedImagePreview.make_texture(AbyssmalDefinition.get_object_image(gamedef, image_index), gamedef.palette, gamedef.aux_palette) if gamedef else null
 	return _image_cache[image_index]
 
+# indexed F32.TR texture (palette index in R) for the map's palette rotation shader
+func _indexed_floor_texture(texture_id:int) -> Texture2D:
+	var archive:ImageArchive = _find_archive(gamedef.textures, FLOOR_ARCHIVE) if gamedef else null
+	if archive == null or texture_id < 0 or texture_id >= archive.images.size(): return null
+	var img:IndexedImage = archive.images[texture_id]
+	if img == null or img.dims.x <= 0 or img.dims.y <= 0: return null
+	if img.texture == null: img.generate_texture()
+	return img.texture
+
 func _build_floor_textures() -> Dictionary:
 	var result:Dictionary = {}
 	if level == null: return result
 	for cell in level.cells:
-		if !result.has(cell.floor_texture): result[cell.floor_texture] = _level_texture(FLOOR_ARCHIVE, cell.floor_texture)
+		if !result.has(cell.floor_texture): result[cell.floor_texture] = _indexed_floor_texture(cell.floor_texture)
 	return result
 
 func _ensure_floor_texture(texture_id:int):
 	if !%MapView.floor_textures.has(texture_id):
-		%MapView.floor_textures[texture_id] = _level_texture(FLOOR_ARCHIVE, texture_id)
+		%MapView.floor_textures[texture_id] = _indexed_floor_texture(texture_id)
 
 # dialog with every texture of an archive; double click or OK picks one
 func _open_texture_picker(title:String, archive_name:String, current:int, on_pick:Callable):
@@ -385,6 +395,7 @@ func _field_label(text:String):
 func _add_spin(label:String, value:float, min_value:float, max_value:float, step:float, setter:Callable):
 	_field_label(label)
 	var spin:SpinBox = SpinBox.new()
+	spin.custom_minimum_size.x = 100
 	spin.min_value = min_value
 	spin.max_value = max_value
 	spin.step = step
@@ -409,6 +420,8 @@ func _add_options(label:String, options:Array, value:int, setter:Callable):
 	var button:OptionButton = OptionButton.new()
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.fit_to_longest_item = false
+	button.clip_text = true
+	button.custom_minimum_size.x = 100
 	var found:bool = false
 	for option in options:
 		button.add_item(option[0], option[1])
@@ -434,6 +447,8 @@ func _add_instance_links(label:String, instances:Array):
 		button.text = _instance_label(instance)
 		button.icon = _instance_icon(instance)
 		button.expand_icon = false
+		button.clip_text = true
+		button.tooltip_text = button.text
 		button.pressed.connect(func(): _select_instance(instance))
 		flow.add_child(button)
 	if flow.get_child_count() == 0:
