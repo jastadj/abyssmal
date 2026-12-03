@@ -7,6 +7,8 @@ extends PanelContainer
 # Subclasses implement _get_definitions(), _get_filter_options(), _passes_filter() and _build_form().
 
 const PREVIEW_SCALE:float = 4.0
+const PREVIEW_MIN_SIZE:float = 64.0
+const PICKER_ICON_SIZE:int = 48
 const LABEL_WIDTH:float = 150.0
 const FIELD_WIDTH:float = 160.0
 const HEADER_COLOR:Color = Color(1.0, 0.85, 0.4)
@@ -20,8 +22,9 @@ var gamedef:GameDef = null:
 
 var _shown:Array = []                  # definitions in list order
 var _selected:AbyssmalDefinition = null
-var _icons:Dictionary = {}             # item id -> ImageTexture (or null)
+var _icons:Dictionary = {}             # OBJECTS.GR image index -> ImageTexture (or null)
 var _grid:GridContainer = null         # form section being filled
+var _preview:Button = null             # image preview, click to open the image picker
 
 func _ready():
 	%ItemListDefinitions.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -53,9 +56,12 @@ func _list_label(definition:AbyssmalDefinition) -> String:
 	return "0x%03x  %s" % [definition.item_id, definition.name if !definition.name.is_empty() else "(unnamed)"]
 
 func _get_icon(definition:AbyssmalDefinition) -> Texture2D:
-	if !_icons.has(definition.item_id):
-		_icons[definition.item_id] = IndexedImagePreview.make_texture(definition.get_image(gamedef), gamedef.palette, gamedef.aux_palette) if gamedef else null
-	return _icons[definition.item_id]
+	return _get_image_texture(definition.image_index)
+
+func _get_image_texture(image_index:int) -> Texture2D:
+	if !_icons.has(image_index):
+		_icons[image_index] = IndexedImagePreview.make_texture(AbyssmalDefinition.get_object_image(gamedef, image_index), gamedef.palette, gamedef.aux_palette) if gamedef else null
+	return _icons[image_index]
 
 func _refresh_list() -> void:
 	var list:ItemList = %ItemListDefinitions
@@ -99,18 +105,30 @@ func _show(definition:AbyssmalDefinition) -> void:
 		%VBoxForm.remove_child(child)
 		child.queue_free()
 	_grid = null
+	_preview = null
 	if definition == null: return
-	var texture:Texture2D = _get_icon(definition)
-	if texture:
-		var preview:TextureRect = TextureRect.new()
-		preview.texture = texture
-		preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		preview.custom_minimum_size = Vector2(texture.get_size()) * PREVIEW_SCALE
-		preview.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		%VBoxForm.add_child(preview)
+	_preview = Button.new()
+	_preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_preview.expand_icon = true
+	_preview.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_preview.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_preview.tooltip_text = "Click to pick an image"
+	_preview.pressed.connect(_open_image_picker)
+	%VBoxForm.add_child(_preview)
+	_update_preview()
 	_build_form(definition)
+
+# show the selected definition's image in the preview and its list icon
+func _update_preview() -> void:
+	if _selected == null: return
+	var texture:Texture2D = _get_icon(_selected)
+	if _preview:
+		_preview.icon = texture
+		_preview.text = "" if texture else "No image"
+		var preview_size:Vector2 = Vector2(texture.get_size()) * PREVIEW_SCALE if texture else Vector2.ZERO
+		_preview.custom_minimum_size = preview_size.max(Vector2(PREVIEW_MIN_SIZE, PREVIEW_MIN_SIZE)) + Vector2(8, 8)
+	var index:int = _shown.find(_selected)
+	if index >= 0: %ItemListDefinitions.set_item_icon(index, texture)
 
 # rebuild the form after the frame, e.g. when a flag adds or removes a data section
 func _rebuild_form() -> void:
@@ -198,13 +216,16 @@ func _add_object_ref(label:String, value:int, setter:Callable) -> void:
 # common header rows shared by objects and mobs
 func _add_identity(definition:AbyssmalDefinition) -> void:
 	_add_readonly("Item id", "0x%03x (%d)" % [definition.item_id, definition.item_id])
-	_add_readonly("Image", "%s #%d" % [AbyssmalDefinition.IMAGE_ARCHIVE.get_file(), definition.image_index])
-	_add_readonly("Name string", "block %d #%d: \"%s\"" % [AbyssmalDefinition.NAME_STRING_BLOCK, definition.name_string_index, definition.get_name_string(gamedef)])
 	_add_text("Name", definition.name, func(text:String):
 		definition.name = text
 		_refresh_selected_label())
 	_add_text("Article", definition.article, func(text:String): definition.article = text)
 	_add_text("Plural name", definition.plural_name, func(text:String): definition.plural_name = text)
+	var archive:ImageArchive = AbyssmalDefinition.get_image_archive(gamedef)
+	var image_count:int = archive.images.size() if archive else 0
+	_add_int("Image (-1 = none)", definition.image_index, -1, maxi(image_count - 1, 0), func(v:int):
+		definition.image_index = v
+		_update_preview())
 
 func _add_common(definition:AbyssmalDefinition) -> void:
 	_section("Common properties")
@@ -215,3 +236,45 @@ func _add_common(definition:AbyssmalDefinition) -> void:
 	_add_int("Quality class", definition.quality_class, 0, 3, func(v:int): definition.quality_class = v)
 	_add_int("Quality type", definition.quality_type, 0, 15, func(v:int): definition.quality_type = v)
 	_add_bool("Look description", definition.has_look_description, func(on:bool): definition.has_look_description = on)
+
+# --- image picker ---
+
+# dialog showing every OBJECTS.GR image; double click or OK picks one for the selected definition
+func _open_image_picker() -> void:
+	var archive:ImageArchive = AbyssmalDefinition.get_image_archive(gamedef)
+	var definition:AbyssmalDefinition = _selected
+	if archive == null or definition == null: return
+	var dialog:ConfirmationDialog = ConfirmationDialog.new()
+	dialog.title = "Pick image for 0x%03x %s" % [definition.item_id, definition.name]
+	dialog.min_size = Vector2i(720, 520)
+	dialog.add_button("No image", true, "none")
+	var list:ItemList = ItemList.new()
+	list.icon_mode = ItemList.ICON_MODE_TOP
+	list.max_columns = 0
+	list.same_column_width = true
+	list.fixed_icon_size = Vector2i(PICKER_ICON_SIZE, PICKER_ICON_SIZE)
+	list.fixed_column_width = PICKER_ICON_SIZE + 16
+	list.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	for i in range(archive.images.size()):
+		list.add_item(str(i), _get_image_texture(i))
+		list.set_item_tooltip(i, "Image #%d" % i)
+	dialog.add_child(list)
+	
+	var pick:Callable = func(image_index:int) -> void:
+		definition.image_index = image_index
+		dialog.hide()
+		_rebuild_form()
+	list.item_activated.connect(func(index:int): pick.call(index))
+	dialog.confirmed.connect(func():
+		var selected:PackedInt32Array = list.get_selected_items()
+		if !selected.is_empty(): pick.call(selected[0]))
+	dialog.custom_action.connect(func(action:StringName):
+		if action == &"none": pick.call(-1))
+	dialog.visibility_changed.connect(func():
+		if !dialog.visible: dialog.queue_free())
+	
+	add_child(dialog)
+	dialog.popup_centered()
+	if definition.image_index >= 0 and definition.image_index < list.item_count:
+		list.select(definition.image_index)
+		list.ensure_current_is_visible.call_deferred()

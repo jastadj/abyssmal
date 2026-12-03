@@ -54,6 +54,7 @@ static func _apply_common(definition:AbyssmalDefinition, entry:CommonObjectData.
 static func build_object(id:int, pack:StringPack, common:CommonObjectData.Entry, class_entry:Array) -> AbyssmalObject:
 	var def:AbyssmalObject = AbyssmalObject.new()
 	def.item_id = id
+	def.image_index = id
 	def.category = AbyssmalObject.get_category(id)
 	if pack: def.set_names_from_string(pack.get_string(AbyssmalDefinition.NAME_STRING_BLOCK, id))
 	
@@ -124,6 +125,7 @@ static func build_object(id:int, pack:StringPack, common:CommonObjectData.Entry,
 static func build_mob(id:int, pack:StringPack, common:CommonObjectData.Entry, class_entry:Array, critteranim:CritterAnim) -> AbyssmalMob:
 	var def:AbyssmalMob = AbyssmalMob.new()
 	def.item_id = id
+	def.image_index = id
 	if pack: def.set_names_from_string(pack.get_string(AbyssmalDefinition.NAME_STRING_BLOCK, id))
 	_apply_common(def, common)
 	

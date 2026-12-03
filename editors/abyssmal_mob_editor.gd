@@ -28,6 +28,7 @@ func _build_form(definition:AbyssmalDefinition) -> void:
 	
 	_section("Mob")
 	_add_identity(mob)
+	_add_readonly("", "The image is only used in the editor, in game mobs use their critter animation")
 	_add_text("Generic name", mob.generic_name, func(text:String): mob.generic_name = text)
 	_add_readonly("Generic name string", "block %d #%d" % [AbyssmalMob.GENERIC_NAME_STRING_BLOCK, mob.generic_name_index])
 	_add_enum("Category", AbyssmalMob.MobCategory, mob.category, func(v:int): mob.category = v as AbyssmalMob.MobCategory)

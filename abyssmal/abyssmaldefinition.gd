@@ -5,7 +5,7 @@ extends RefCounted
 # traps...) and AbyssmalMob (NPCs / critters). Instances in a level point at one of these.
 #
 # The item id is the key into the game data:
-#   image  -> OBJECTS.GR image index (image_index, same value as the item id)
+#   image  -> OBJECTS.GR image index (image_index, the item id by default, can be changed)
 #   name   -> game strings block 4, string index (name_string_index, same value as the item id)
 
 const NAME_STRING_BLOCK:int = 4
@@ -25,9 +25,8 @@ var quality_class:int = 0
 var quality_type:int = 0
 var has_look_description:bool = false
 var common_raw:PackedByteArray = PackedByteArray() # the 11 COMOBJ.DAT bytes, for the undecoded parts
+var image_index:int = -1      # OBJECTS.GR image, -1 = none
 
-var image_index:int:
-	get: return item_id
 var name_string_index:int:
 	get: return item_id
 
@@ -57,11 +56,18 @@ func get_name_string(gamedef:GameDef, language:String = GameDef.DEFAULT_LANGUAGE
 	if gamedef == null: return ""
 	return gamedef.get_string(NAME_STRING_BLOCK, name_string_index, language)
 
-# OBJECTS.GR image for this item id, null if the archive isn't loaded
+# OBJECTS.GR image for this definition, null if it has none or the archive isn't loaded
 func get_image(gamedef:GameDef) -> IndexedImage:
+	return get_object_image(gamedef, image_index)
+
+# the OBJECTS.GR archive, null if not loaded
+static func get_image_archive(gamedef:GameDef) -> ImageArchive:
 	if gamedef == null: return null
 	for archive in gamedef.graphics:
-		if archive.archive_name == IMAGE_ARCHIVE:
-			if image_index >= 0 and image_index < archive.images.size(): return archive.images[image_index]
-			return null
+		if archive.archive_name == IMAGE_ARCHIVE: return archive
 	return null
+
+static func get_object_image(gamedef:GameDef, index:int) -> IndexedImage:
+	var archive:ImageArchive = get_image_archive(gamedef)
+	if archive == null or index < 0 or index >= archive.images.size(): return null
+	return archive.images[index]
