@@ -60,6 +60,14 @@ const DEFAULT_LANGUAGE:String = "english"
 var string_files:Dictionary = {} # language -> file path
 var strings:Dictionary = {} # language -> StringPack
 
+# object class properties (OBJECTS.DAT), see ObjectData for the table layout
+var object_data_file := String()
+var object_data:Dictionary = {} # table name -> table Dictionary
+
+# object combining recipes (CMB.DAT), see ObjectCombine
+var object_combine_file := String()
+var object_combine:ObjectCombine = null
+
 # data loader
 var _load_thread:Thread = null
 var _load_failed:bool = false
@@ -295,6 +303,10 @@ static func get_uw1() -> GameDef:
 	gd.string_files = {
 		"english": "DATA/STRINGS.PAK"
 	}
+	# object data
+	gd.object_data_file = "DATA/OBJECTS.DAT"
+	# object combining recipes
+	gd.object_combine_file = "DATA/CMB.DAT"
 	
 	return gd
 
@@ -384,6 +396,10 @@ func _load_binaries_thread():
 	for language in string_files:
 		string_steps[_strings_step(language)] = language
 		steps.append(_strings_step(language))
+	if !object_data_file.is_empty():
+		steps.append(object_data_file)
+	if !object_combine_file.is_empty():
+		steps.append(object_combine_file)
 	
 	_load_failed = false
 	
@@ -401,6 +417,8 @@ func _load_binaries_thread():
 	weaponanim = null
 	levels = []
 	strings = {}
+	object_data = {}
+	object_combine = null
 	
 	while !_load_failed:
 		var handled_step:bool = true
@@ -568,6 +586,18 @@ func _load_binaries_thread():
 			if pack == null: _load_component_fail(steps[current_step])
 			else:
 				strings[language] = pack
+		
+		# Object Data
+		elif !object_data_file.is_empty() and steps[current_step] == object_data_file:
+			var tables:Dictionary = ObjectData.load_from_binary(str(data_dir, "/", object_data_file))
+			if tables.is_empty(): _load_component_fail(steps[current_step])
+			else:
+				object_data = tables
+		
+		# Object Combining Recipes
+		elif !object_combine_file.is_empty() and steps[current_step] == object_combine_file:
+			object_combine = ObjectCombine.load_from_binary(str(data_dir, "/", object_combine_file))
+			if object_combine == null: _load_component_fail(steps[current_step])
 		else:
 			handled_step = false
 		

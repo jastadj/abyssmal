@@ -32,54 +32,76 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 
-[node name="VBoxContainerEditors" type="VBoxContainer" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft" unique_id=2053391181]
+[node name="TabContainerMain" type="TabContainer" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft" unique_id=1739520486]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+current_tab = 0
 
-[node name="ButtonEditPalettes" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=856664328]
+[node name="Resources" type="VBoxContainer" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain" unique_id=2053391181]
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="ButtonEditPalettes" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources" unique_id=856664328]
 layout_mode = 2
 text = "Palettes"
 
-[node name="ButtonEditBitmaps" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=779277002]
+[node name="ButtonEditBitmaps" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources" unique_id=779277002]
 layout_mode = 2
 text = "Bitmaps"
 
-[node name="ButtonEditGraphics" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=1650694420]
+[node name="ButtonEditGraphics" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources" unique_id=1650694420]
 layout_mode = 2
 text = "Graphics"
 
-[node name="ButtonEditTextures" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=504891684]
+[node name="ButtonEditTextures" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources" unique_id=504891684]
 layout_mode = 2
 text = "Textures"
 
-[node name="ButtonEditFonts" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=231353036]
+[node name="ButtonEditFonts" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources" unique_id=231353036]
 layout_mode = 2
 text = "Fonts"
 
-[node name="ButtonEditCritters" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=1873540291]
+[node name="ButtonEditCritters" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources" unique_id=1873540291]
 layout_mode = 2
 text = "Critters"
 
-[node name="ButtonEditCutscenes" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=1286357914]
+[node name="ButtonEditCutscenes" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources" unique_id=1286357914]
 layout_mode = 2
 text = "Cutscenes"
 
-[node name="ButtonEditWeapons" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=1520943687]
+[node name="ButtonEditWeapons" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources" unique_id=1520943687]
 layout_mode = 2
 text = "Weapons"
 
-[node name="ButtonEditLevels" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=1907314652]
+[node name="ButtonEditLevels" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources" unique_id=1907314652]
 layout_mode = 2
 text = "Levels"
 
-[node name="ButtonEditStrings" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=1739204816]
+[node name="ButtonEditStrings" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources" unique_id=1739204816]
 layout_mode = 2
 text = "Strings"
 
-[node name="ButtonEditShaders" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors" unique_id=643613430]
+[node name="ButtonEditObjectData" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources" unique_id=1482093657]
+layout_mode = 2
+text = "Object Data"
+
+[node name="ButtonEditObjectCombine" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources" unique_id=1402736581]
+layout_mode = 2
+text = "Combining"
+
+[node name="ButtonEditShaders" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources" unique_id=643613430]
 layout_mode = 2
 text = "Shaders"
+
+[node name="Editors" type="VBoxContainer" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain" unique_id=905173264]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="ButtonEditUI" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Editors"]
+layout_mode = 2
+text = "UI Editor"
 
 [node name="ButtonLoadData" type="Button" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft" unique_id=1111715114]
 unique_name_in_owner = true
@@ -98,15 +120,18 @@ layout_mode = 2
 size_flags_vertical = 3
 
 [connection signal="item_selected" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/HBoxContainerGame/OptionButtonGame" to="." method="_on_option_button_game_item_selected"]
-[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditPalettes" to="." method="_on_button_edit_palettes_pressed"]
-[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditBitmaps" to="." method="_on_button_edit_bitmaps_pressed"]
-[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditGraphics" to="." method="_on_button_edit_graphics_pressed"]
-[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditTextures" to="." method="_on_button_edit_textures_pressed"]
-[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditFonts" to="." method="_on_button_edit_fonts_pressed"]
-[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditCritters" to="." method="_on_button_edit_critters_pressed"]
-[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditCutscenes" to="." method="_on_button_edit_cutscenes_pressed"]
-[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditWeapons" to="." method="_on_button_edit_weapons_pressed"]
-[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditLevels" to="." method="_on_button_edit_levels_pressed"]
-[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditStrings" to="." method="_on_button_edit_strings_pressed"]
-[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/VBoxContainerEditors/ButtonEditShaders" to="." method="_on_button_edit_shaders_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources/ButtonEditPalettes" to="." method="_on_button_edit_palettes_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources/ButtonEditBitmaps" to="." method="_on_button_edit_bitmaps_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources/ButtonEditGraphics" to="." method="_on_button_edit_graphics_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources/ButtonEditTextures" to="." method="_on_button_edit_textures_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources/ButtonEditFonts" to="." method="_on_button_edit_fonts_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources/ButtonEditCritters" to="." method="_on_button_edit_critters_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources/ButtonEditCutscenes" to="." method="_on_button_edit_cutscenes_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources/ButtonEditWeapons" to="." method="_on_button_edit_weapons_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources/ButtonEditLevels" to="." method="_on_button_edit_levels_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources/ButtonEditStrings" to="." method="_on_button_edit_strings_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources/ButtonEditObjectData" to="." method="_on_button_edit_object_data_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources/ButtonEditObjectCombine" to="." method="_on_button_edit_object_combine_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Resources/ButtonEditShaders" to="." method="_on_button_edit_shaders_pressed"]
 [connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/ButtonLoadData" to="." method="_on_button_load_data_pressed"]
+[connection signal="pressed" from="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainerLeft/TabContainerMain/Editors/ButtonEditUI" to="." method="_on_button_edit_ui_pressed"]

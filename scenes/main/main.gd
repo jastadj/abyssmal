@@ -1,6 +1,6 @@
 extends Node2D
 
-enum DataEditor{NONE, PALETTES, BITMAPS, GRAPHICS, TEXTURES, FONTS, CRITTERS, CUTSCENES, WEAPONS, LEVELS, STRINGS, SHADER}
+enum DataEditor{NONE, PALETTES, BITMAPS, GRAPHICS, TEXTURES, FONTS, CRITTERS, CUTSCENES, WEAPONS, LEVELS, STRINGS, OBJECTDATA, OBJECTCOMBINE, SHADER, UI}
 
 var games:Array = []
 var cur_game:GameDef = GameDef.new()
@@ -66,9 +66,20 @@ func set_editor(editor:DataEditor):
 		DataEditor.STRINGS:
 			new_dlg = preload("res://editors/strings_editor.tscn").instantiate()
 			new_dlg.strings = cur_game.strings
+		DataEditor.OBJECTDATA:
+			new_dlg = preload("res://editors/object_data_editor.tscn").instantiate()
+			new_dlg.strings = cur_game.get_strings()
+			new_dlg.object_data = cur_game.object_data
+		DataEditor.OBJECTCOMBINE:
+			new_dlg = preload("res://editors/object_combine_editor.tscn").instantiate()
+			new_dlg.strings = cur_game.get_strings()
+			new_dlg.object_combine = cur_game.object_combine
 		DataEditor.SHADER:
 			new_dlg = preload("res://editors/shader_editor.tscn").instantiate()
 			new_dlg.pmap = cur_game.light_palette_map
+		DataEditor.UI:
+			new_dlg = preload("res://editors/ui_editor.tscn").instantiate()
+			new_dlg.gamedef = cur_game
 	if new_dlg:
 		%PanelContainerEditor.add_child(new_dlg)
 
@@ -80,11 +91,11 @@ func _ready():
 		cur_game.data_dir = Settings.read("Ultima Underworld 1")
 		cur_game.load_binaries()
 		%ButtonLoadData.visible = false
-		%VBoxContainerEditors.visible = true
+		%TabContainerMain.visible = true
 
 func _on_option_button_game_item_selected(index: int) -> void:
 	print("Selecting game index ", index)
-	%VBoxContainerEditors.visible = false
+	%TabContainerMain.visible = false
 	%ButtonLoadData.visible = true
 	set_editor(DataEditor.NONE)
 	cur_game = games[index].duplicate()
@@ -93,7 +104,7 @@ func _on_button_load_data_pressed() -> void:
 	var dlg = preload("res://ui/common/gamedataloader.tscn").instantiate()
 	dlg.connect("data_loaded", func(success:bool):
 		%ButtonLoadData.visible = !success
-		%VBoxContainerEditors.visible = success
+		%TabContainerMain.visible = success
 		)
 	var selected_idx:int = %OptionButtonGame.selected
 	if selected_idx >= 0 and selected_idx < games.size():
@@ -132,5 +143,14 @@ func _on_button_edit_levels_pressed() -> void:
 func _on_button_edit_strings_pressed() -> void:
 	set_editor(DataEditor.STRINGS)
 
+func _on_button_edit_object_data_pressed() -> void:
+	set_editor(DataEditor.OBJECTDATA)
+
+func _on_button_edit_object_combine_pressed() -> void:
+	set_editor(DataEditor.OBJECTCOMBINE)
+
 func _on_button_edit_shaders_pressed() -> void:
 	set_editor(DataEditor.SHADER)
+
+func _on_button_edit_ui_pressed() -> void:
+	set_editor(DataEditor.UI)

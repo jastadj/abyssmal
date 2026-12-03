@@ -1,0 +1,199 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://editors/ui_editor.gd" id="1_uied"]
+[ext_resource type="Script" path="res://uilayout/uiscreen.gd" id="2_uiscr"]
+[ext_resource type="Script" uid="uid://dp3x0w4ywa0le" path="res://cam2d/cam2d.gd" id="3_cam"]
+
+[node name="ui_editor" type="PanelContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_uied")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="VBoxLeft" type="VBoxContainer" parent="HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+
+[node name="HBoxFile" type="HBoxContainer" parent="HBoxContainer/VBoxLeft"]
+layout_mode = 2
+
+[node name="ButtonNew" type="Button" parent="HBoxContainer/VBoxLeft/HBoxFile"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "New"
+
+[node name="ButtonImport" type="Button" parent="HBoxContainer/VBoxLeft/HBoxFile"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Import..."
+
+[node name="ButtonExport" type="Button" parent="HBoxContainer/VBoxLeft/HBoxFile"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Export..."
+
+[node name="LabelWidgets" type="Label" parent="HBoxContainer/VBoxLeft"]
+layout_mode = 2
+text = "Widgets (lower in the list draws on top):"
+
+[node name="ItemListWidgets" type="ItemList" parent="HBoxContainer/VBoxLeft"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HBoxWidgetButtons" type="HBoxContainer" parent="HBoxContainer/VBoxLeft"]
+layout_mode = 2
+
+[node name="ButtonAddWidget" type="Button" parent="HBoxContainer/VBoxLeft/HBoxWidgetButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Add"
+
+[node name="ButtonRemoveWidget" type="Button" parent="HBoxContainer/VBoxLeft/HBoxWidgetButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Remove"
+
+[node name="ButtonMoveUp" type="Button" parent="HBoxContainer/VBoxLeft/HBoxWidgetButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Move Up"
+
+[node name="ButtonMoveDown" type="Button" parent="HBoxContainer/VBoxLeft/HBoxWidgetButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Move Down"
+
+[node name="VBoxProps" type="VBoxContainer" parent="HBoxContainer/VBoxLeft"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+
+[node name="GridProps" type="GridContainer" parent="HBoxContainer/VBoxLeft/VBoxProps"]
+layout_mode = 2
+columns = 2
+
+[node name="LabelName" type="Label" parent="HBoxContainer/VBoxLeft/VBoxProps/GridProps"]
+layout_mode = 2
+text = "Name:"
+
+[node name="LineEditName" type="LineEdit" parent="HBoxContainer/VBoxLeft/VBoxProps/GridProps"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LabelSource" type="Label" parent="HBoxContainer/VBoxLeft/VBoxProps/GridProps"]
+layout_mode = 2
+text = "Source:"
+
+[node name="OptionButtonSource" type="OptionButton" parent="HBoxContainer/VBoxLeft/VBoxProps/GridProps"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LabelArchive" type="Label" parent="HBoxContainer/VBoxLeft/VBoxProps/GridProps"]
+layout_mode = 2
+text = "Archive:"
+
+[node name="OptionButtonArchive" type="OptionButton" parent="HBoxContainer/VBoxLeft/VBoxProps/GridProps"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LabelImage" type="Label" parent="HBoxContainer/VBoxLeft/VBoxProps/GridProps"]
+layout_mode = 2
+text = "Image:"
+
+[node name="HBoxImage" type="HBoxContainer" parent="HBoxContainer/VBoxLeft/VBoxProps/GridProps"]
+layout_mode = 2
+
+[node name="SpinBoxImage" type="SpinBox" parent="HBoxContainer/VBoxLeft/VBoxProps/GridProps/HBoxImage"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LabelImageCount" type="Label" parent="HBoxContainer/VBoxLeft/VBoxProps/GridProps/HBoxImage"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "of 0"
+
+[node name="LabelX" type="Label" parent="HBoxContainer/VBoxLeft/VBoxProps/GridProps"]
+layout_mode = 2
+text = "X:"
+
+[node name="SpinBoxX" type="SpinBox" parent="HBoxContainer/VBoxLeft/VBoxProps/GridProps"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = -320.0
+max_value = 640.0
+
+[node name="LabelY" type="Label" parent="HBoxContainer/VBoxLeft/VBoxProps/GridProps"]
+layout_mode = 2
+text = "Y:"
+
+[node name="SpinBoxY" type="SpinBox" parent="HBoxContainer/VBoxLeft/VBoxProps/GridProps"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = -200.0
+max_value = 400.0
+
+[node name="LabelScript" type="Label" parent="HBoxContainer/VBoxLeft/VBoxProps"]
+layout_mode = 2
+text = "Script:"
+
+[node name="CodeEditScript" type="CodeEdit" parent="HBoxContainer/VBoxLeft/VBoxProps"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBoxRight" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HBoxToolbar" type="HBoxContainer" parent="HBoxContainer/VBoxRight"]
+layout_mode = 2
+
+[node name="CheckButtonPreview" type="CheckButton" parent="HBoxContainer/VBoxRight/HBoxToolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Preview (run scripts)"
+
+[node name="LabelStatus" type="Label" parent="HBoxContainer/VBoxRight/HBoxToolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+text_overrun_behavior = 3
+
+[node name="LabelHelp" type="Label" parent="HBoxContainer/VBoxRight"]
+layout_mode = 2
+text = "Left drag: move widget    Right drag: pan    Wheel: zoom"
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="HBoxContainer/VBoxRight"]
+layout_mode = 2
+size_flags_vertical = 3
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="HBoxContainer/VBoxRight/SubViewportContainer"]
+handle_input_locally = false
+size = Vector2i(800, 600)
+render_target_update_mode = 4
+
+[node name="UIScreen" type="Node2D" parent="HBoxContainer/VBoxRight/SubViewportContainer/SubViewport"]
+unique_name_in_owner = true
+texture_filter = 1
+script = ExtResource("2_uiscr")
+
+[node name="Camera2D" type="Camera2D" parent="HBoxContainer/VBoxRight/SubViewportContainer/SubViewport"]
+unique_name_in_owner = true
+position = Vector2(160, 100)
+zoom = Vector2(2.5, 2.5)
+script = ExtResource("3_cam")
+max_zoom = 16.0
